@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CONFIDENTIAL | Top Secret Access 🔒</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --bg-color: #fdf0f4;
+            --card-bg: #ffffff;
+            --accent-color: #ff5e83;
+            --text-color: #4a3e43;
+            --subtle-text: #9e828c;
+            --dark-accent: #e04369;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        #landing-screen {
+            max-width: 480px;
+            width: 100%;
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 40px 30px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(255, 94, 131, 0.15);
+            z-index: 20;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .lock-icon {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+            display: inline-block;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .warning-badge {
+            background-color: #ffeef2;
+            color: var(--accent-color);
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            text-transform: uppercase;
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+
+        #landing-screen h1 {
+            font-size: 1.8rem;
+            color: var(--text-color);
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+
+        #landing-screen p {
+            font-size: 0.95rem;
+            color: var(--subtle-text);
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .passcode-box {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 14px 20px;
+            border: 2px solid #f0dbe2;
+            border-radius: 50px;
+            font-size: 1rem;
+            text-align: center;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--accent-color);
+        }
+
+        .unlock-btn {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(255, 94, 131, 0.3);
+            transition: all 0.2s ease;
+        }
+
+        .unlock-btn:hover {
+            background-color: var(--dark-accent);
+            transform: translateY(-2px);
+        }
+
+        .hint-btn {
+            background: none;
+            border: none;
+            color: var(--subtle-text);
+            font-size: 0.85rem;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .error-message {
+            color: #e74c3c;
+            font-size: 0.85rem;
+            margin-top: 10px;
+            display: none;
+            font-weight: 600;
+        }
+
+        #main-screen {
+            display: none;
+            max-width: 550px;
+            width: 100%;
+            text-align: center;
+            z-index: 10;
+            animation: slideUp 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1.title {
+            font-size: 2.2rem;
+            color: var(--accent-color);
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        p.subtitle {
+            font-size: 1rem;
+            color: var(--subtle-text);
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 40px 30px;
+            box-shadow: 0 10px 30px rgba(255, 94, 131, 0.12);
+            min-height: 240px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s ease;
+            position: relative;
+        }
+
+        .reason-number {
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--accent-color);
+            margin-bottom: 15px;
+        }
+
+        .reason-text {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            font-weight: 500;
+        }
+
+        .controls {
+            margin-top: 30px;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .nav-btn {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(255, 94, 131, 0.3);
+            transition: all 0.2s ease;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 94, 131, 0.4);
+        }
+
+        .nav-btn.secondary {
+            background-color: transparent;
+            color: var(--accent-color);
+            border: 2px solid var(--accent-color);
+            box-shadow: none;
+        }
+
+        .heart {
+            position: absolute;
+            color: var(--accent-color);
+            font-size: 20px;
+            opacity: 0.6;
+            animation: floatUp 6s linear infinite;
+            bottom: -50px;
+            pointer-events: none;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0.8; }
+            100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="landing-screen">
+        <div class="lock-icon">🔐</div>
+        <div class="warning-badge">Restricted Access</div>
+        <h1>Identity Verification</h1>
+        <p>This vault contains v special info just for my Bhumi baby so prove ur idenity by entering the name i call you or u call me 😏</p>
+        
+        <div class="passcode-box">
+            <input type="text" id="passcode" placeholder="Enter password..." onkeypress="handleKeyPress(event)">
+            <button class="unlock-btn" onclick="checkPasscode()">Unlock Vault ✨</button>
+        </div>
+        
+        <button class="hint-btn" onclick="showHint()">Need a hint?</button>
+        <div class="error-message" id="error-text">Nice try, imposter! ❌ It starts with a P 😉</div>
+    </div>
+
+    <div id="main-screen">
+        <h1 class="title">Reasons Why I Love My pucchuuuuuuu💖</h1>
+        <p class="subtitle">Few of the endless reasons why i love you my bhumi babyyyyyyy ✨</p>
+
+        <div class="card" id="card">
+            <div class="reason-number" id="reasonNumber">Reason #1</div>
+            <div class="reason-text" id="reasonText">Loading...</div>
+        </div>
+
+        <div class="controls">
+            <button class="nav-btn secondary" onclick="prevReason()">Previous</button>
+            <button class="nav-btn" onclick="nextReason()">Next Reason ✨</button>
+        </div>
+    </div>
+
+    <script>
+        function checkPasscode() {
+            const input = document.getElementById('passcode').value.toLowerCase().trim();
+            const allowedNames = ['jaan', 'jaanu', 'boo', 'baby', 'wifey','puchu','puchi'];
+
+            if (allowedNames.includes(input)) {
+                confetti({
+                    particleCount: 100,
+                    spread: 70,
+                    origin: { y: 0.6 }
+                });
+
+                document.getElementById('landing-screen').style.display = 'none';
+                document.getElementById('main-screen').style.display = 'block';
+                document.title = "99 Reasons Why I Love You 💖";
+                
+                setInterval(createHeart, 800);
+            } else {
+                const errorText = document.getElementById('error-text');
+                errorText.style.display = 'block';
+                errorText.innerText = "Access Denied ❌ Only my girl knows the passcode!";
+            }
+        }
+
+        function handleKeyPress(e) {
+            if (e.key === 'Enter') checkPasscode();
+        }
+
+        function showHint() {
+            alert("Hint: What sweet names do you call me or do I call you? Starts w a 'p' or 'j' 😉");
+        }
+
+        const reasons = [
+            "How you always save the very first bite of your food for me, and the gentle way you feed me with your own hands.",
+            "How deeply you care about my family—worrying for my sister and caring so much about being the best 'bahu' for my mom.",
+            "The thoughtful teddy bear you gave me, which has now officially become my mom’s personal sipahi 🧸.",
+            "How even when you're mad at me, you still can't stop worrying about me and caring for my peace.",
+            "Your adorable clumsiness—like getting chalk on your chin so I could wipe it off for you.",
+            "The way you call me jaan, jaanu, boo, and all your sweet pet names that make my day.",
+            "How much you love baby pictures of me, and how you dream of having a child who looks just like me one day.",
+            "How much you wanted to introduce me to your mom so she could know the guy who stole your heart.",
+            "How you brought faith and God into my life, taking me to the temple and teaching me sacred rituals with so much patience.",
+            "How gently you waited for me to finish reading prayers, always ready to help if I got stuck.",
+            "The way you always fight to stay by my side, even breaking curfew just to spend a few extra moments together.",
+            "The way you hilariously snatched my towel (ykwim 😉).",
+            "How you share every single detail of your day with me, making me feel connected to every part of your life.",
+            "How you ask me to stay on call when you're scared so you can fall asleep peacefully listening to my voice.",
+            "The sacrifices you make for us—staying up super late to talk, fasting for me, and being willing to move all the way to Canada just to build a life together.",
+            "Your incredible heart with kids—like playing with Erick and keeping him entertained while I picked up Hari.",
+            "The way you picked out the absolute perfect tee for me—the exact right size and style—that instantly became my absolute favorite shirt to wear.",
+            "How genuinely attentive you are to what I like, always checking if a show or series fits my taste before we watch it.",
+            "How comfortable we are together that even silence on a call feels warm, peaceful, and special.",
+            "How completely you trust me and feel safe enough to open up your whole heart to me.",
+            "How sweet you were to make sure all your friends reached out to wish me a happy birthday.",
+            "The simple fact that you are, without a doubt, the prettiest girl I have ever laid eyes on.",
+            "The way you love doing 'wifey' things for me—like talking about cooking for me and taking care of us.",
+            "The cute way your face lights up whenever you get excited about something small.",
+            "How you make even the most normal daily updates feel like the highlight of my day.",
+            "The way you send random selfies just to let me know you're thinking of me.",
+            "How you notice when my mood changes before I even say a single word.",
+            "The soft, sleepy sound of your voice when you first wake up.",
+            "How you remember tiny details about my life that I completely forgot I told you.",
+            "The way you double-check if I’ve eaten or rested enough during a busy day.",
+            "How you hype me up and make me feel like I can accomplish anything.",
+            "The cute little laugh you make when you get shyyyy.",
+            "How you make long distance feel so much smaller just by being so present in my life.",
+            "The way you send me good morning messages so it’s always the first thing I see.",
+            "How you get protective over me whenever anyone gives me a hard time.",
+            "The undeniable chemistry we have, even through phone screens and distance.",
+            "How you look at me and match me freakkk",
+            "The way you watch my old pics and sent them back randomly with cuteeee texts.",
+            "How you laugh at my dad jokes (ik you just wanna fuck)",
+            "The way you make me want to be the best version of myself every single day.",
+            "How adorable you look when you're trying to act serious or tough.",
+            "The way u act cute when u want ur way.",
+            "How you can turn a bad day around in less than five minutes on the phone.",
+            "The way you make me feel so deeply valued and genuinely wanted.",
+            "How you hold my hand like you never want to let go.",
+            "The way you smell and how much I miss your scent whenever we're apart.",
+            "How you remember my favorite things.",
+            "The way you enjoyed even basic food w me.",
+            "How you get genuinely happy seeing me succeed in everything I do.",
+            "The way you gently tease me and bring out my goofy side.",
+            "How you make planning our future together feel like the most exciting adventure.",
+            "The sweet way you say my name when you want my attention.",
+            "How you check in on how my day went.",
+            "The way you trust my advice and come to me whenever you need comfort.",
+            "How beautiful you look with zero makeup on in your ghar ke clothes.",
+            "The way your eyes sparkle when you smile directly at me.",
+            "How you celebrate every little win in my life like it’s your own.",
+            "The way you make me look forward to every tomorrow because you’re in it.",
+            "How you send cute kitty reels or memes and say us.",
+            "The warmth in your voice when you tell me how much you miss me.",
+            "How you make me feel like home, no matter where we actually are.",
+            "The way you play with my hair or rest your head on me when we're together.",
+            "How you never let us go to sleep upset with each other.",
+            "The cute little expressions you make when you're thinking hard.",
+            "How proud you make me feel every single time I tell people about you.",
+            "The way you give the best, warmest hugs that instantly melt my stress away.",
+            "How patient you are with me even when I’m being stubborn.",
+            "The way you treat my family like your own with so much respect and love.",
+            "How you listen so attentively whenever I rant or talk about things I love.",
+            "The way you want me to come back fast.",
+            "How you make every single second spent with you feel effortless.",
+            "The way you remember our special dates, milestones, and moments.",
+            "How deeply you care about my health, fitness, and well-being.",
+            "Your cute fit checks.",
+            "Even after fights and rifts weve made it so far because we grow because of each other.",
+            "The way you make ordinary moments feel like scenes out of a movie.",
+            "How you love talking about our dream house (our castleeee)",
+            "The way you give me reassurance exactly when I need it most.",
+            "How cute you sound when you get sleepy on call but refuse to hang up or when u keep texting.",
+            "The way you show love in a million small, quiet ways every single day.",
+            "How you love holding onto my arm or leaning into me when im driving.",
+            "The way you make me feel like the luckiest guy in the entire world.",
+            "How you can make me smile with just a single look.",
+            "The way you always encourage me when I feel overwhelmed or tired.",
+            "How cute you looked wearing my tee.",
+            "The way you pay attention to all the little things that make me happy.",
+            "How you make sacrifices for us without ever complaining.",
+            "The way you look at me like I’m your safe place.",
+            "How you love planning sweet surprises and little gestures for me.",
+            "The way you make every  ride, or errand so much fun just by being there.",
+            "How you accept every single part of me, even the flaws.",
+            "The way you match my energy whether we're hyper or completely lazy.",
+            "How you make me believe in soulmates and forever.",
+            "The cute way you get shy whenever I give you genuine compliments.",
+            "How you always make sure we end our calls with 'I love you'.",
+            "The way you make every distance feel temporary because our bond is so strong.",
+            "How you are not just my girl, but truly my best friend in the world.",
+            "The way you love me unconditionally, every single second of every day.",
+            "The simple, beautiful reality that my life is infinitely better with you in it."
+        ];
+
+        let currentIndex = 0;
+
+        const card = document.getElementById('card');
+        const reasonNumber = document.getElementById('reasonNumber');
+        const reasonText = document.getElementById('reasonText');
+
+        function updateCard() {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(10px)';
+
+            setTimeout(() => {
+                reasonNumber.textContent = `Reason #${currentIndex + 1} of 99`;
+                reasonText.textContent = reasons[currentIndex];
+                card.style.opacity = '1';
+                card.style.transform = 'translateY(0)';
+            }, 200);
+        }
+
+        function nextReason() {
+            currentIndex = (currentIndex + 1) % reasons.length;
+            updateCard();
+        }
+
+        function prevReason() {
+            currentIndex = (currentIndex - 1 + reasons.length) % reasons.length;
+            updateCard();
+        }
+
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            heart.innerHTML = '💖';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.animationDuration = Math.random() * 3 + 4 + 's';
+            heart.style.fontSize = Math.random() * 15 + 15 + 'px';
+            document.body.appendChild(heart);
+
+            setTimeout(() => {
+                heart.remove();
+            }, 7000);
+        }
+
+        updateCard();
+    </script>
+</body>
+</html>
